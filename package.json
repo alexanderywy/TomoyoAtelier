@@ -1,0 +1,57 @@
+{
+  "name": "tomoyo-atelier",
+  "displayName": "Tomoyo Atelier",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "alexanderywy",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.95.1"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "lavender",
+    "wisteria",
+    "pastel",
+    "light",
+    "night",
+    "tomoyo",
+    "C++",
+    "知世",
+    "淡紫"
+  ],
+  "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#F3EFF9",
+    "theme": "light"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alexanderywy/TomoyoAtelier.git"
+  },
+  "bugs": {
+    "url": "https://github.com/alexanderywy/TomoyoAtelier/issues"
+  },
+  "homepage": "https://github.com/alexanderywy/TomoyoAtelier#readme",
+  "contributes": {
+    "themes": [
+      {
+        "label": "Tomoyo Atelier · Wisteria",
+        "uiTheme": "vs",
+        "path": "./themes/wisteria.json"
+      },
+      {
+        "label": "Tomoyo Atelier · Nocturne",
+        "uiTheme": "vs-dark",
+        "path": "./themes/nocturne.json"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/theme.test.mjs",
+    "package": "npm run build && npm test && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out dist/"
+  }
+}

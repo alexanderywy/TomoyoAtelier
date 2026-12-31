@@ -1,0 +1,13 @@
+.git/**
+.github/**
+.vscode/**
+.gitignore
+.gitattributes
+.vscodeignore
+dist/**
+test/**
+scripts/**
+docs/**
+node_modules/**
+media/icon.svg
+backgrounds/**
