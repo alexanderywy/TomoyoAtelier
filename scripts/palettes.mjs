@@ -1,6 +1,5 @@
 // Shared roles, distinct inks. Wisteria keeps the paper close to Sakura Blossom's #FFFCFD.
 export const wisteria = {
-  name: 'Tomoyo Atelier · Wisteria',
   type: 'light',
   paper: '#FDFCFF', panel: '#F8F5FC', sidebar: '#F5F0FA', bar: '#F1EBF8',
   rail: '#E9E1F3', tab: '#F1ECF7', hover: '#EAE3F3', active: '#E2D7F0',
@@ -20,7 +19,6 @@ export const wisteria = {
 };
 
 export const nocturne = {
-  name: 'Tomoyo Atelier · Nocturne',
   type: 'dark',
   paper: '#242334', panel: '#28273B', sidebar: '#2D2B41', bar: '#323047',
   rail: '#37334D', tab: '#2D2B40', hover: '#3B374F', active: '#494262',
@@ -37,4 +35,25 @@ export const nocturne = {
     '#9E96AF', '#EBA3B6', '#9DC7B3', '#E0BF8D', '#ACBEEE', '#D5A8D3', '#94C6CF', '#DDD6EB',
     '#B3A9C5', '#F2B5C8', '#B4DBC2', '#EBD2AB', '#BED2FA', '#DEBFF0', '#ABDAE3', '#F2ECFB'
   ]
+};
+
+// Magnolia picks up the warm blush of the petals and the embroidered ribbon.
+export const magnoliaDay = {
+  ...wisteria,
+  paper: '#FFFCFF', panel: '#FBF6FC', sidebar: '#F8F1F9', bar: '#F4ECF6',
+  rail: '#EDE2F0', tab: '#F5EDF6', hover: '#EEE4F1', active: '#E8D9EC',
+  border: '#E6D9E9', edge: '#D1BFD8', line: '#F8F1F9',
+  accent: '#805687', pressed: '#6B436F', focus: '#A177A5', tint: '#BC91C0',
+  keyword: '#944F70', fn: '#794D91', property: '#804E6D', typeName: '#545B91',
+  string: '#3B685D', comment: '#77647D', debugBar: '#EDDFEF'
+};
+
+export const magnoliaNight = {
+  ...nocturne,
+  paper: '#282331', panel: '#2D2838', sidebar: '#322B3E', bar: '#383046',
+  rail: '#3F344B', tab: '#322B3E', hover: '#44384E', active: '#52425E',
+  border: '#463B50', edge: '#62516F', input: '#262030', line: '#322B3E',
+  accent: '#DCBBE4', pressed: '#EAD1EE', focus: '#C69FCE', tint: '#C79FD1',
+  keyword: '#E9AFC6', fn: '#D8B8EE', property: '#E3B3C9', typeName: '#B8BEED',
+  string: '#A8D0BD', comment: '#B6A6BF', debugBar: '#4B3E59'
 };

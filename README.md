@@ -1,45 +1,52 @@
-# Tomoyo Atelier · 知世的手作室
+# 知世的手作室 · Tomoyo Atelier
 
-[下载安装包 · Download VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.0.1/tomoyo-atelier-1.0.1.vsix)　·　[可选背景 · Optional artwork](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)　·　[MIT](LICENSE)
+[下载 1.1.0 安装包](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix)　·　[四套插画预览](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)　·　[MIT](LICENSE)
 
-两套低饱和的 VS Code 配色，支持 **VS Code 1.95.1** 及以上版本。插件只提供颜色主题，保留现有侧栏、文件图标、字体和快捷键。
+一个 VS Code 主题扩展，包含四套配色和四张本地插画，支持桌面版 **VS Code 1.95.1** 及以上版本。主题名称、命令和背景选项跟随 VS Code 的显示语言，支持简体中文、繁体中文和英文。没有额外侧栏。安装后默认只改配色，显示插画需要另外启用 [background](https://marketplace.visualstudio.com/items?itemName=shalldie.background)。
 
-**Wisteria · 藤花日光** 适合与 CLion 的 [Sakura Blossom](https://github.com/alexanderywy/SakuraBlossom) 并排使用。编辑区以奶白衬淡藤紫，灰玫瑰标出关键字，藤紫区分函数，靛蓝标记类型，青绿留给字符串。
+| 花纹 | 浅色 | 深色 |
+| --- | --- | --- |
+| 木兰、樱花刺绣 | [淡紫木兰](docs/magnolia-day-background.png) · 奶白与暖紫 | [月夜木兰](docs/magnolia-night-background.png) · 暮紫与藕粉 |
+| 垂藤、蕾丝缎带 | [淡紫藤花](docs/wisteria-background.png) · 珍珠白与淡藤紫 | [月夜藤花](docs/nocturne-background.png) · 雾蓝与冷紫 |
 
-![Wisteria in VS Code 1.95.1 with a C++ example](docs/wisteria.png)
+和 CLion 的 [Sakura Blossom](https://github.com/alexanderywy/SakuraBlossom) 并排时，推荐先试「淡紫木兰」。右下角的摄像机、线轴和蕾丝在文字下方，插画不透明度为 16%。
 
-**Nocturne · 蓝调夜曲** 把纸面换成深蓝紫，沿用相同的语法配色分工。两套主题都包含 TextMate、语义高亮、终端 ANSI 16 色、调试和 Git 差异配色。
+![淡紫木兰，已启用可选背景，实拍于 VS Code 1.95.1](docs/magnolia-day-background.png)
 
-![Nocturne in VS Code 1.95.1 with the same C++ example](docs/nocturne.png)
+## 安装与切换
 
-## 安装
+1. 下载 [Tomoyo Atelier 1.1.0.vsix](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix)。在扩展面板右上角打开 **… → 从 VSIX 安装**，然后按提示重新加载。
+2. 按 `⌘K ⌘T`（macOS）或 `Ctrl+K Ctrl+T`（Windows / Linux），搜索 **知世**。四套配色都可独立使用。
+3. 从 1.0.x 升级时，原来的 Wisteria 对应「淡紫藤花」，Nocturne 对应「月夜藤花」。切换显示语言后按 VS Code 提示重启，配色和背景选择会保留。设置文件沿用固定的英文标识，方便跨语言使用。1.95.1 设置页的小标题也会显示为 **Tomoyo Atelier: Background**。
 
-1. 下载 [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.0.1/tomoyo-atelier-1.0.1.vsix)。在 VS Code 的扩展面板打开右上角的 **…**，选择 **从 VSIX 安装**。
-2. 用 `⌘K ⌘T`（macOS）或 `Ctrl+K Ctrl+T`（Windows / Linux）打开颜色主题选择器。
-3. 选 **Tomoyo Atelier · Wisteria** 或 **Tomoyo Atelier · Nocturne**。
+## 显示背景插画
 
-喜欢蕾丝蝴蝶结和花朵印花，可以另外查看[木兰与紫藤背景包](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)，每种花都有日夜两版。VS Code 原生主题仅控制配色。背景预设将图案放在右下角，不透明度为 16%，显示它需要额外的背景支持。
+[VS Code 原生主题](https://code.visualstudio.com/api/references/theme-color)提供颜色。插画由第三方扩展 **shalldie.background** 显示。它会[修改 VS Code 安装文件](https://github.com/shalldie/vscode-background/blob/v2.0.3/docs/common-issues.md)，可能触发完整性警告。知世不会自动安装它。
+
+1. 按 `F1`，搜索 **选择主题和背景**，选中喜欢的搭配。缺少背景扩展时可点 **查看扩展**。在 VS Code 1.95.1 上，已实测 [background 2.0.3](https://github.com/shalldie/vscode-background/tree/v2.0.3)。可从扩展的齿轮菜单选择[安装其他版本](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-a-specific-version-of-an-extension)。
+2. 启用 background 后再运行一次 **选择主题和背景**，确认 **启用背景**。按 background 的提示点击 **Update and restart**（更新并重启）。日后切换配色时，若再次看到该提示，请点击以刷新插画。
+3. 想固定某张图时，在设置中搜索 `@ext:alexanderywy.tomoyo-atelier`，在「知世的手作室」的「背景插画」下拉框选择花纹。选择「跟随颜色主题」可重新联动。
+
+![四套中文搭配](docs/choose.png)
+
+运行 **恢复原背景** 可还原启用前的 `background.editor`。请在卸载知世前执行此命令。如果还想移除第三方扩展对编辑器的改动，另请按照 [background 的卸载步骤](https://github.com/shalldie/vscode-background/blob/v2.0.3/docs/common-issues.md#how-to-uninstall)操作。
 
 ## Installation
 
-Tomoyo Atelier pairs a pearl-white editor and lavender sidebars with a muted blue-violet night theme. Both work with VS Code 1.95.1 and later. The extension contributes only color themes and has no runtime code or dependencies.
+Install the [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix) in desktop VS Code 1.95.1 or later. Search the Color Theme picker for `Tomoyo`. Choose **Magnolia Day**, **Magnolia Night**, **Wisteria Day** or **Wisteria Night**. The extension follows the VS Code display language and supports English, Simplified Chinese and Traditional Chinese. Theme IDs remain stable across languages and upgrades from 1.0.x.
 
-Download the [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.0.1/tomoyo-atelier-1.0.1.vsix), open **Extensions → … → Install from VSIX…**, then select **Tomoyo Atelier · Wisteria** or **Tomoyo Atelier · Nocturne** in **Preferences → Color Theme**.
+Artwork is optional. The third-party [background extension](https://marketplace.visualstudio.com/items?itemName=shalldie.background) edits application files and can trigger an integrity warning. We tested version 2.0.3 with VS Code 1.95.1. With that extension enabled, press F1 and run **Choose Theme and Background** to pair a theme with bundled artwork. Confirm the prompt and click **Update and restart** when offered. Run **Restore Previous Background** before uninstalling to restore your previous editor background setting.
 
-The [optional lace-trimmed backgrounds](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds) come in magnolia and wisteria designs for both palettes. The VSIX does not add an image to the editor.
+![English picker with optional illustration](docs/choose-en.png)
 
 ## Development
 
-Use Node.js 22 or later. Edit the palettes in [scripts/palettes.mjs](scripts/palettes.mjs), UI roles in [scripts/workbench.mjs](scripts/workbench.mjs) and highlighting rules in [scripts/syntax.mjs](scripts/syntax.mjs). Commit both generated files under `themes/` with any changes.
+Use Node.js 22 or later. Change [the palettes](scripts/palettes.mjs), [workbench colors](scripts/workbench.mjs) and [syntax](scripts/syntax.mjs), then regenerate and commit `themes/` and `config/`. The first two commands run offline. Packaging uses the pinned VS Code packaging tool and writes the VSIX to `dist/`.
 
 ```sh
 npm run build
 npm test
 npm run package
 ```
-
-The first two commands run offline. Packaging uses the pinned VS Code packaging tool through `npx` and writes the VSIX to `dist/`. The previews show C++ in VS Code 1.95.1 on macOS. Language extensions may assign additional semantic tokens.
-
-## License
 
 [MIT](LICENSE) © 2026 Tomoyo Atelier contributors.

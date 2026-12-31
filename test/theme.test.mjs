@@ -6,6 +6,8 @@ import { outputs } from '../scripts/build.mjs';
 const read = file => readFileSync(new URL('../' + file, import.meta.url));
 const json = file => JSON.parse(read(file));
 const pkg = json('package.json');
+const zh = json('package.nls.zh-cn.json');
+const label = (entry, dictionary) => dictionary[entry.label.slice(1, -1)];
 
 function luminance(hex) {
   const [r, g, b] = hex.slice(1).match(/../g).map(pair => {
@@ -24,13 +26,17 @@ test('manifest, names and generated files stay in sync', () => {
   assert.equal(pkg.engines.vscode, '^1.95.1');
   assert.equal(pkg.license, 'MIT');
   assert.match(read('LICENSE').toString(), /MIT License/);
-  assert.equal(pkg.contributes.themes.length, 2);
+  assert.equal(pkg.contributes.themes.length, 4);
+  assert.deepEqual(pkg.contributes.themes.map(t => label(t, zh)),
+    ['淡紫木兰', '月夜木兰', '淡紫藤花', '月夜藤花'].map(name => '知世的手作室 · ' + name));
+  assert.equal(new Set(pkg.contributes.themes.map(t => json(t.path).colors['editor.background'])).size, 4);
   for (const [path, expected] of Object.entries(outputs())) {
     assert.equal(read(path).toString(), expected, 'Run npm run build for ' + path);
   }
-  for (const name of ['package.nls.json', 'package.nls.zh-cn.json']) {
+  for (const name of ['package.nls.json', 'package.nls.zh-cn.json', 'package.nls.zh-tw.json']) {
     const dictionary = json(name);
-    for (const [, key] of JSON.stringify(pkg).matchAll(/%([a-zA-Z]+)%/g)) assert.ok(dictionary[key], key);
+    assert.deepEqual(Object.keys(dictionary).sort(), Object.keys(zh).sort());
+    for (const [, key] of JSON.stringify(pkg).matchAll(/%([a-zA-Z.-]+)%/g)) assert.ok(dictionary[key], key);
   }
 });
 
@@ -39,8 +45,8 @@ for (const entry of pkg.contributes.themes) {
   const colors = theme.colors;
   const paper = colors['editor.background'];
   const hex = /^#[0-9A-F]{6}([0-9A-F]{2})?$/i;
-  test(entry.label + ' has a complete, valid palette', () => {
-    assert.equal(theme.name, entry.label);
+  test(label(entry, zh) + ' has a complete, valid palette', () => {
+    assert.equal(theme.name, entry.id);
     assert.equal(entry.uiTheme, theme.type === 'light' ? 'vs' : 'vs-dark');
     for (const [key, value] of Object.entries(colors)) assert.match(value, hex, key);
     for (const name of ['editor.selectionBackground', 'editor.findMatchHighlightBackground', 'diffEditor.insertedTextBackground']) {
@@ -57,7 +63,7 @@ for (const entry of pkg.contributes.themes) {
     }
   });
 
-  test(entry.label + ' text contrasts with its normal background', () => {
+  test(label(entry, zh) + ' text contrasts with its normal background', () => {
     function check(fg, bg, name) {
       assert.match(fg, hex, name);
       assert.ok(contrast(fg, bg) >= 4.5, name + ' ' + fg + ' on ' + bg);
@@ -80,11 +86,15 @@ for (const entry of pkg.contributes.themes) {
   });
 }
 
-test('only color themes, with no activation, views, commands or dependencies', () => {
-  assert.deepEqual(Object.keys(pkg.contributes), ['themes']);
-  for (const id of ['main', 'browser', 'activationEvents', 'dependencies', 'extensionDependencies', 'extensionPack']) {
+test('no additional views or required extensions, background requires opt-in', () => {
+  assert.deepEqual(Object.keys(pkg.contributes), ['themes', 'commands', 'configuration']);
+  for (const id of ['browser', 'dependencies', 'extensionDependencies', 'extensionPack']) {
     assert.equal(pkg[id], undefined, id);
   }
+  const option = pkg.contributes.configuration.properties['tomoyoAtelier.background'];
+  assert.equal(option.default, 'off');
+  assert.equal(option.scope, 'machine');
+  assert.deepEqual(option.enum.slice(2), pkg.contributes.themes.map(t => t.path.slice(9, -5)));
 });
 
 test('the extension icon is a square PNG', () => {
@@ -95,15 +105,12 @@ test('the extension icon is a square PNG', () => {
 });
 
 test('standalone backgrounds stay in the lower right at 16% opacity', () => {
-  const pairings = {
-    'magnolia-day': 'wisteria', 'magnolia-night': 'nocturne',
-    wisteria: 'wisteria', nocturne: 'nocturne'
-  };
-  for (const [id, theme] of Object.entries(pairings)) {
-    const preset = json('backgrounds/' + id + '.settings.json');
+  for (const entry of pkg.contributes.themes) {
+    const id = entry.path.split('/').pop().replace('.json', '');
+    const preset = json('config/' + label(entry, zh).split(' · ')[1] + '.json');
     const img = read('backgrounds/' + id + '.png');
     const layer = preset['background.editor'];
-    assert.equal(preset['workbench.colorTheme'], json('themes/' + theme + '.json').name);
+    assert.equal(preset['workbench.colorTheme'], json(entry.path).name);
     assert.deepEqual(layer.images, [
       'https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v' + pkg.version + '/backgrounds/' + id + '.png'
     ]);

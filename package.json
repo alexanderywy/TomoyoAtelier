@@ -1,8 +1,8 @@
 {
   "name": "tomoyo-atelier",
-  "displayName": "Tomoyo Atelier",
+  "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "publisher": "alexanderywy",
   "license": "MIT",
   "engines": {
@@ -20,7 +20,10 @@
     "tomoyo",
     "C++",
     "知世",
-    "淡紫"
+    "淡紫",
+    "magnolia",
+    "木兰",
+    "紫藤"
   ],
   "icon": "media/icon.png",
   "galleryBanner": {
@@ -38,20 +41,93 @@
   "contributes": {
     "themes": [
       {
-        "label": "Tomoyo Atelier · Wisteria",
+        "id": "Tomoyo Atelier · Magnolia Day",
+        "label": "%theme.magnolia-day%",
         "uiTheme": "vs",
-        "path": "./themes/wisteria.json"
+        "path": "./themes/magnolia-day.json",
+        "description": "%palette.magnolia-day%"
       },
       {
-        "label": "Tomoyo Atelier · Nocturne",
+        "id": "Tomoyo Atelier · Magnolia Night",
+        "label": "%theme.magnolia-night%",
         "uiTheme": "vs-dark",
-        "path": "./themes/nocturne.json"
+        "path": "./themes/magnolia-night.json",
+        "description": "%palette.magnolia-night%"
+      },
+      {
+        "id": "Tomoyo Atelier · Wisteria",
+        "label": "%theme.wisteria%",
+        "uiTheme": "vs",
+        "path": "./themes/wisteria.json",
+        "description": "%palette.wisteria%"
+      },
+      {
+        "id": "Tomoyo Atelier · Nocturne",
+        "label": "%theme.nocturne%",
+        "uiTheme": "vs-dark",
+        "path": "./themes/nocturne.json",
+        "description": "%palette.nocturne%"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "tomoyoAtelier.choose",
+        "category": "%atelier%",
+        "title": "%choose%"
+      },
+      {
+        "command": "tomoyoAtelier.restore",
+        "category": "%atelier%",
+        "title": "%restore%"
+      }
+    ],
+    "configuration": {
+      "title": "%atelier%",
+      "properties": {
+        "tomoyoAtelier.background": {
+          "title": "%background.title%",
+          "type": "string",
+          "scope": "machine",
+          "default": "off",
+          "enum": [
+            "off",
+            "follow",
+            "magnolia-day",
+            "magnolia-night",
+            "wisteria",
+            "nocturne"
+          ],
+          "enumItemLabels": [
+            "%mode.off%",
+            "%mode.follow%",
+            "%mode.magnolia-day%",
+            "%mode.magnolia-night%",
+            "%mode.wisteria%",
+            "%mode.nocturne%"
+          ],
+          "enumDescriptions": [
+            "%hint.off%",
+            "%hint.follow%",
+            "%hint.magnolia-day%",
+            "%hint.magnolia-night%",
+            "%hint.wisteria%",
+            "%hint.nocturne%"
+          ],
+          "markdownDescription": "%background.detail%"
+        }
+      }
+    }
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node --test test/theme.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "package": "npm run build && npm test && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out dist/"
-  }
+  },
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
 }

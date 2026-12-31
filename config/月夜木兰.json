@@ -1,5 +1,5 @@
 {
-  "workbench.colorTheme": "Tomoyo Atelier · Wisteria",
+  "workbench.colorTheme": "Tomoyo Atelier · Magnolia Night",
   "background.editor": {
     "useFront": false,
     "style": {
@@ -18,7 +18,7 @@
       "opacity": 0.16
     },
     "images": [
-      "https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v1.0.1/backgrounds/wisteria.png"
+      "https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v1.1.0/backgrounds/magnolia-night.png"
     ],
     "interval": 0,
     "random": false

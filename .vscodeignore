@@ -10,4 +10,4 @@ scripts/**
 docs/**
 node_modules/**
 media/icon.svg
-backgrounds/**
+backgrounds/README.md
