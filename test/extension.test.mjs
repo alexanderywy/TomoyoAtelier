@@ -1,138 +1,158 @@
-import { test } from 'node:test';
+import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import { setup } from '../extension.js';
+import { themes } from '../artwork.js';
 
 const option = 'tomoyoAtelier.background';
-const layer = 'background.editor';
 const color = 'workbench.colorTheme';
-const previous = { images: ['file:///previous.png'], style: { opacity: 0.23 } };
 
-// Simulate VS Code's global vs. workspace settings and event ordering.
-function environment({ language = 'zh-cn', installed = true, answer = '启用背景', original, project } = {}) {
-  const values = { [color]: 'Original', [layer]: original };
-  const commands = new Map(), state = new Map(), changes = [], prompts = [], errors = [];
-  let onChange, labels;
-  async function update(key, value, target) {
-    assert.equal(target, 1);
-    if (values[key] === value) return;
-    changes.push(key);
-    values[key] = value;
-    onChange({ affectsConfiguration: name => name === key });
-  }
-  const settled = setup({
-    globalState: { get: key => state.get(key), update: async (key, value) => state.set(key, value) },
-    subscriptions: [], extensionUri: 'file:///My%20Extensions/tomoyo'
+function fixture({ language = 'zh-cn', response = '启用背景', installed = 'off',
+  selected = 'Default Light Modern', old, manual, trusted = true, fail = false } = {}) {
+  const settings = { [color]: selected, 'background.editor': manual ?? old?.last };
+  if (installed !== 'off') settings[option] = installed;
+  const storage = new Map([['backgroundBackup', old]]);
+  const commands = new Map();
+  const prompts = [], notices = [], errors = [], applied = [], writes = [];
+  let onChange, labels, inspected = 0;
+  const config = {
+    get: (key, fallback) => settings[key] ?? fallback,
+    inspect: key => ({ globalValue: settings[key] }),
+    update: async (key, value, target) => {
+      assert.equal(target, 1);
+      if (settings[key] === value) return;
+      settings[key] = value;
+      writes.push(key);
+      onChange({ affectsConfiguration: id => id === key });
+    }
+  };
+  const pending = setup({
+    globalState: { get: (key, fallback) => storage.get(key) ?? fallback, update: async (k, v) => storage.set(k, v) },
+    globalStorageUri: { fsPath: '/test/backup' },
+    subscriptions: []
   }, {
-    env: { language },
-    Uri: { joinPath: (...parts) => parts.join('/') },
+    env: { language, appRoot: '/test/editor', version: '1.95.1' },
     ConfigurationTarget: { Global: 1 },
-    commands: {
-      registerCommand: (name, fn) => commands.set(name, fn),
-      executeCommand: (...args) => prompts.push(args)
-    },
+    commands: { registerCommand: (name, fn) => commands.set(name, fn) },
     workspace: {
-      onDidChangeConfiguration: fn => { onChange = fn; },
-      getConfiguration: () => ({
-        get: (key, fallback) => values[key] ?? fallback,
-        inspect: key => ({ globalValue: values[key], workspaceValue: project }),
-        update
-      })
+      isTrusted: trusted,
+      getConfiguration: () => config, onDidChangeConfiguration: fn => { onChange = fn; }
     },
-    extensions: { getExtension: id => installed && id === 'shalldie.background' },
     window: {
       showQuickPick: async items => { labels = items.map(item => item.label); return items[0]; },
-      showWarningMessage: async (...args) => { prompts.push(args); return answer; },
-      showInformationMessage: () => {},
+      showWarningMessage: async (...args) => { prompts.push(args); return response; },
+      showInformationMessage: async (...args) => { notices.push(args); },
       showErrorMessage: message => errors.push(message)
+    }
+  }, {
+    themes,
+    inspect: async () => { inspected++; return { mode: installed, block: installed, file: 'workbench.desktop.main.css' }; },
+    render: async mode => mode,
+    apply: async (root, dest, current, block) => {
+      assert.equal(root, '/test/editor');
+      assert.equal(dest, '/test/backup');
+      assert.equal(current.mode, installed);
+      if (fail) throw Object.assign(new Error('read-only'), { code: 'EACCES' });
+      applied.push(block);
+      installed = block;
     }
   });
   async function drain() {
-    let promise;
-    do { promise = settled(); await promise; } while (promise !== settled());
-    assert.deepEqual(errors, []);
+    let p;
+    do { p = pending(); await p; } while (p !== pending());
   }
-  return {
-    values, changes, prompts, drain, get labels() { return labels; },
-    select: async name => { await commands.get('tomoyoAtelier.' + name)(); await drain(); },
-    change: async (name, value) => { await update(name, value, 1); await drain(); }
+  return { settings, prompts, notices, errors, applied, writes, drain,
+    get labels() { return labels; }, get inspections() { return inspected; },
+    select: async command => { await commands.get('tomoyoAtelier.' + command)(); await drain(); },
+    change: async (key, value) => { await config.update(key, value, 1); await drain(); }
   };
 }
 
-test('initial activation, selecting a color and canceling make no background changes', async () => {
-  const env = environment({ answer: 'Cancel', original: previous });
+test('other themes stay quiet, choosing Tomoyo only offers opt-in once', async () => {
+  const env = fixture();
   await env.drain();
-  assert.deepEqual(env.changes, []);
-  await env.change(color, 'Tomoyo Atelier · Magnolia Day');
-  await env.select('choose');
-  assert.deepEqual(env.changes, [color]);
-  assert.deepEqual(env.values[layer], previous);
+  assert.equal(env.inspections, 0);
+  await env.change(color, themes[0].id);
+  await env.change(color, themes[1].id);
+  assert.equal(env.notices.length, 1);
+  assert.equal(env.prompts.length, 0);
+  assert.deepEqual(env.applied, []);
+  assert.deepEqual(env.writes, [color, color]);
 });
 
-test('missing renderer offers a color-only choice or a Marketplace search', async () => {
-  const env = environment({ installed: false, answer: '仅应用配色' });
+test('explicit approval installs once, then theme switches make no extra writes', async () => {
+  const env = fixture();
   await env.select('choose');
-  assert.equal(env.values[color], 'Tomoyo Atelier · Magnolia Day');
-  assert.deepEqual(env.changes, [color]);
-  const lookup = environment({ installed: false, answer: '查看扩展' });
-  await lookup.select('choose');
-  assert.deepEqual(lookup.changes, []);
-  assert.deepEqual(lookup.prompts.at(-1), ['workbench.extensions.search', '@id:shalldie.background']);
-});
-
-test('opt-in switches local illustrations and restores previous settings outside the theme', async () => {
-  const env = environment({ original: previous });
-  await env.select('choose');
-  assert.equal(env.values[option], 'follow');
-  assert.deepEqual(env.values[layer].images, ['file:///My%20Extensions/tomoyo/backgrounds/magnolia-day.png']);
-  for (const [name, id] of [['Magnolia Night', 'magnolia-night'], ['Wisteria', 'wisteria'], ['Nocturne', 'nocturne']]) {
-    await env.change(color, 'Tomoyo Atelier · ' + name);
-    assert.ok(env.values[layer].images[0].endsWith('/' + id + '.png'));
-    assert.equal(env.values[layer].style.opacity, 0.16);
-  }
-  await env.change(color, 'Original');
-  assert.deepEqual(env.values[layer], previous);
-  await env.change(color, 'Tomoyo Atelier · Magnolia Day');
-  await env.select('restore');
-  assert.equal(env.values[option], 'off');
-  assert.deepEqual(env.values[layer], previous);
+  assert.equal(env.prompts.length, 1);
+  assert.equal(env.prompts[0][1].modal, true);
+  assert.match(env.prompts[0][1].detail, /安装似乎已损坏/);
+  assert.deepEqual(env.applied, ['follow']);
+  const reads = env.inspections;
+  for (const {id} of themes) await env.change(color, id);
+  await env.change(color, 'Default Light Modern');
+  assert.equal(env.inspections, reads);
+  assert.deepEqual(env.applied, ['follow']);
+  assert.equal(env.settings[option], 'follow');
+  assert.ok(!env.writes.includes('background.editor'));
+  await env.select('enable');
   assert.equal(env.prompts.length, 1);
 });
 
-test('settings can pin an image without changing colors and restore a missing key', async () => {
-  const env = environment();
-  await env.change(option, 'nocturne');
-  assert.equal(env.values[color], 'Original');
-  await env.change(color, 'Tomoyo Atelier · Magnolia Night');
-  assert.ok(env.values[layer].images[0].endsWith('/nocturne.png'));
-  await env.change(option, 'off');
-  assert.equal(env.values[layer], undefined);
-});
-
-test('manual image edits and workspace overrides take priority', async () => {
-  const env = environment();
+test('cancel keeps colors and reverts the settings dropdown', async () => {
+  const env = fixture({ response: 'Cancel' });
   await env.select('choose');
-  await env.change(layer, previous);
-  assert.equal(env.values[option], 'off');
-  await env.change(color, 'Tomoyo Atelier · Magnolia Night');
-  await env.select('restore');
-  assert.deepEqual(env.values[layer], previous);
-  const scoped = environment({ project: previous });
-  await scoped.select('choose');
-  assert.deepEqual(scoped.changes, []);
+  assert.equal(env.settings[color], themes[0].id);
+  await env.change(option, 'nocturne');
+  assert.equal(env.settings[option], 'off');
+  assert.deepEqual(env.applied, []);
 });
 
-test('localized labels resolve to the same theme ID and artwork in every language', async () => {
-  for (const [language, answer, names] of [
+test('pin and removal are explicit and leave the palette alone', async () => {
+  const pin = fixture({ installed: 'follow' });
+  await pin.change(option, 'nocturne');
+  assert.deepEqual(pin.applied, ['nocturne']);
+  assert.equal(pin.settings[color], 'Default Light Modern');
+  const remove = fixture({ installed: 'nocturne', response: '移除背景' });
+  await remove.select('restore');
+  assert.deepEqual(remove.applied, ['off']);
+  assert.deepEqual(remove.writes, [option]);
+});
+
+test('restricted mode allows colors only, read-only installations fail safely', async () => {
+  const env = fixture({ trusted: false });
+  await env.select('choose');
+  assert.deepEqual(env.writes, [color]);
+  assert.equal(env.inspections, 0);
+  const noWrite = fixture({ fail: true });
+  await noWrite.change(option, 'follow');
+  assert.equal(noWrite.settings[option], 'off');
+  assert.match(noWrite.errors[0], /EACCES/);
+});
+
+test('localized choices map to the same theme and style in each locale', async () => {
+  for (const [language, response, names] of [
     ['zh-cn', '启用背景', ['淡紫木兰', '月夜木兰', '淡紫藤花', '月夜藤花']],
     ['zh-tw', '啟用背景', ['淡紫木蘭', '月夜木蘭', '淡紫藤花', '月夜藤花']],
-    ['en', 'Enable Background', ['Magnolia Day', 'Magnolia Night', 'Wisteria Day', 'Wisteria Night']],
-    ['de', 'Enable Background', ['Magnolia Day', 'Magnolia Night', 'Wisteria Day', 'Wisteria Night']]
+    ['en', 'Apply Backgrounds', ['Magnolia Day', 'Magnolia Night', 'Wisteria Day', 'Wisteria Night']],
+    ['de', 'Apply Backgrounds', ['Magnolia Day', 'Magnolia Night', 'Wisteria Day', 'Wisteria Night']]
   ]) {
-    const env = environment({ language, answer });
+    const env = fixture({ language, response });
     await env.select('choose');
     assert.deepEqual(env.labels, names);
-    assert.equal(env.values[color], 'Tomoyo Atelier · Magnolia Day');
-    assert.equal(env.values[option], 'follow');
-    assert.ok(env.values[layer].images[0].endsWith('/magnolia-day.png'));
+    assert.equal(env.settings[color], 'Tomoyo Atelier · Magnolia Day');
+    assert.deepEqual(env.applied, ['follow']);
   }
+});
+
+test('1.1 migration restores a managed value after consent and respects manual changes', async () => {
+  const old = { last: { images: ['file:///previous.png'] }, original: { images: ['file:///user.png'] } };
+  const managed = fixture({ old });
+  await managed.select('enable');
+  assert.match(managed.prompts[0][1].detail, /background.editor/);
+  assert.deepEqual(managed.settings['background.editor'], old.original);
+  const edited = fixture({ old, manual: { images: [] } });
+  await edited.select('enable');
+  assert.ok(!edited.writes.includes('background.editor'));
+  const canceled = fixture({ old, response: 'Cancel' });
+  await canceled.select('enable');
+  assert.deepEqual(canceled.writes, []);
 });

@@ -1,52 +1,64 @@
 # 知世的手作室 · Tomoyo Atelier
 
-[下载 1.1.0 安装包](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix)　·　[四套插画预览](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)　·　[MIT](LICENSE)
+[下载 1.2.0 VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.2.0/tomoyo-atelier-1.2.0.vsix)　·　[插画与原图](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)　·　[English](#english)　·　[MIT](LICENSE)
 
-一个 VS Code 主题扩展，包含四套配色和四张本地插画，支持桌面版 **VS Code 1.95.1** 及以上版本。主题名称、命令和背景选项跟随 VS Code 的显示语言，支持简体中文、繁体中文和英文。没有额外侧栏。安装后默认只改配色，显示插画需要另外启用 [background](https://marketplace.visualstudio.com/items?itemName=shalldie.background)。
+一个 VS Code 桌面主题扩展，包含四套低饱和配色和四张本地插画。适用于 VS Code **1.95.1** 及以上版本，支持简体中文、繁体中文和英文。没有额外侧栏，无需安装其他背景扩展。
 
-| 花纹 | 浅色 | 深色 |
+| 主题 | 浅色 | 深色 |
 | --- | --- | --- |
-| 木兰、樱花刺绣 | [淡紫木兰](docs/magnolia-day-background.png) · 奶白与暖紫 | [月夜木兰](docs/magnolia-night-background.png) · 暮紫与藕粉 |
-| 垂藤、蕾丝缎带 | [淡紫藤花](docs/wisteria-background.png) · 珍珠白与淡藤紫 | [月夜藤花](docs/nocturne-background.png) · 雾蓝与冷紫 |
+| 木兰与樱花刺绣 | [淡紫木兰](docs/magnolia-day-background.png) · 奶白与暖紫 | [月夜木兰](docs/magnolia-night-background.png) · 暮紫与藕粉 |
+| 紫藤与蕾丝缎带 | [淡紫藤花](docs/wisteria-background.png) · 珍珠白与淡藤紫 | [月夜藤花](docs/nocturne-background.png) · 雾蓝与冷紫 |
 
-和 CLion 的 [Sakura Blossom](https://github.com/alexanderywy/SakuraBlossom) 并排时，推荐先试「淡紫木兰」。右下角的摄像机、线轴和蕾丝在文字下方，插画不透明度为 16%。
+和 CLion 的 [Sakura Blossom](https://github.com/alexanderywy/SakuraBlossom) 并排时，可以先试「淡紫木兰」。下图已启用可选插画，右下角的摄像机、线轴和蕾丝位于代码下方，不透明度为 16%。
 
-![淡紫木兰，已启用可选背景，实拍于 VS Code 1.95.1](docs/magnolia-day-background.png)
+![淡紫木兰 · VS Code 1.95.1 内置背景](docs/magnolia-day-background.png)
 
-## 安装与切换
+## 只用配色
 
-1. 下载 [Tomoyo Atelier 1.1.0.vsix](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix)。在扩展面板右上角打开 **… → 从 VSIX 安装**，然后按提示重新加载。
-2. 按 `⌘K ⌘T`（macOS）或 `Ctrl+K Ctrl+T`（Windows / Linux），搜索 **知世**。四套配色都可独立使用。
-3. 从 1.0.x 升级时，原来的 Wisteria 对应「淡紫藤花」，Nocturne 对应「月夜藤花」。切换显示语言后按 VS Code 提示重启，配色和背景选择会保留。设置文件沿用固定的英文标识，方便跨语言使用。1.95.1 设置页的小标题也会显示为 **Tomoyo Atelier: Background**。
+1. 下载 [Tomoyo Atelier 1.2.0.vsix](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.2.0/tomoyo-atelier-1.2.0.vsix)，打开扩展面板右上角的 **… → 从 VSIX 安装**。
+2. 按 `⌘K ⌘T`（macOS）或 `Ctrl+K Ctrl+T`（Windows / Linux），搜索 **知世** 并选择主题。默认使用纯配色，不修改 VS Code 安装文件。
 
-## 显示背景插画
+## 让背景跟随主题
 
-[VS Code 原生主题](https://code.visualstudio.com/api/references/theme-color)提供颜色。插画由第三方扩展 **shalldie.background** 显示。它会[修改 VS Code 安装文件](https://github.com/shalldie/vscode-background/blob/v2.0.3/docs/common-issues.md)，可能触发完整性警告。知世不会自动安装它。
+> **启用前请了解**　插画功能需要修改 VS Code 安装目录中的 `workbench.desktop.main.css`。这会影响同一份安装的所有窗口和配置文件，可能使应用签名失效。在 macOS 的 1.95.1 和 1.151.1 上实测均出现[安装完整性警告](https://code.visualstudio.com/docs/supporting/faq#_installation-appears-to-be-corrupt-unsupported)。扩展不会关闭或隐藏该检查。若需保持安装文件原样，请只使用配色。
 
-1. 按 `F1`，搜索 **选择主题和背景**，选中喜欢的搭配。缺少背景扩展时可点 **查看扩展**。在 VS Code 1.95.1 上，已实测 [background 2.0.3](https://github.com/shalldie/vscode-background/tree/v2.0.3)。可从扩展的齿轮菜单选择[安装其他版本](https://code.visualstudio.com/docs/configure/extensions/extension-marketplace#_install-a-specific-version-of-an-extension)。
-2. 启用 background 后再运行一次 **选择主题和背景**，确认 **启用背景**。按 background 的提示点击 **Update and restart**（更新并重启）。日后切换配色时，若再次看到该提示，请点击以刷新插画。
-3. 想固定某张图时，在设置中搜索 `@ext:alexanderywy.tomoyo-atelier`，在「知世的手作室」的「背景插画」下拉框选择花纹。选择「跟随颜色主题」可重新联动。
+1. 在受信任的窗口中按 `F1`，运行 **知世的手作室 · 启用内置背景**。也可以运行 **选择主题和背景** 同时选择配色。
+2. 确认提示中的文件和影响范围。点击 **启用背景** 后，完全退出 VS Code 再打开。macOS 请用 `⌘Q`。仅重新加载窗口可能仍会使用缓存的旧样式。
+3. 此后使用原生颜色主题选择器即可即时换图。切换到其他主题时插画会消失。编辑器分屏时，每栏单独对齐右下角。日常换主题无需重启，也不会反复写入样式文件。
 
-![四套中文搭配](docs/choose.png)
+[查看四套颜色主题](docs/themes-zh.png)　·　[查看分屏效果](docs/split.png)　·　[查看 1.95.1 的完整性提示](docs/integrity-warning.png)
 
-运行 **恢复原背景** 可还原启用前的 `background.editor`。请在卸载知世前执行此命令。如果还想移除第三方扩展对编辑器的改动，另请按照 [background 的卸载步骤](https://github.com/shalldie/vscode-background/blob/v2.0.3/docs/common-issues.md#how-to-uninstall)操作。
+![四套主题与对应插画](docs/choose.png)
 
-## Installation
+### 关闭、更新与卸载
 
-Install the [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.1.0/tomoyo-atelier-1.1.0.vsix) in desktop VS Code 1.95.1 or later. Search the Color Theme picker for `Tomoyo`. Choose **Magnolia Day**, **Magnolia Night**, **Wisteria Day** or **Wisteria Night**. The extension follows the VS Code display language and supports English, Simplified Chinese and Traditional Chinese. Theme IDs remain stable across languages and upgrades from 1.0.x.
+- 在设置中搜索 `@ext:alexanderywy.tomoyo-atelier`，可选择跟随主题、固定一张插画或关闭。更改这种显示方式需要再次确认并完全重启 VS Code。
+- **卸载插件前**，请按 `F1` 运行 **移除内置背景**，确认并完全重启。只卸载 VSIX 会留下样式。移除操作仅删除本扩展写入的完整样式块，保留原配色和其他工具的改动。
+- VS Code 更新可能替换样式文件。需要插画时重新运行 **启用内置背景** 即可。安装目录只读、签名受管理或已有样式冲突时，请保留纯配色。若还原后仍有完整性警告，请按[微软的修复说明](https://code.visualstudio.com/docs/supporting/faq#_installation-appears-to-be-corrupt-unsupported)检查安装。
+- 从 1.1.0 升级并用过 `shalldie.background` 的用户，请先按[旧扩展的说明](https://github.com/shalldie/vscode-background/blob/v2.0.3/docs/common-issues.md#how-to-uninstall)移除它的样式，避免重叠。知世只会在确认后还原它之前管理且未被用户修改的 `background.editor` 设置。
 
-Artwork is optional. The third-party [background extension](https://marketplace.visualstudio.com/items?itemName=shalldie.background) edits application files and can trigger an integrity warning. We tested version 2.0.3 with VS Code 1.95.1. With that extension enabled, press F1 and run **Choose Theme and Background** to pair a theme with bundled artwork. Confirm the prompt and click **Update and restart** when offered. Run **Restore Previous Background** before uninstalling to restore your previous editor background setting.
+## English
 
-![English picker with optional illustration](docs/choose-en.png)
+Install the [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.2.0/tomoyo-atelier-1.2.0.vsix) in desktop VS Code 1.95.1 or later. Search the Color Theme picker for **Tomoyo**. All four palettes work independently with no installation changes. The UI follows the VS Code display language and supports English, Simplified Chinese and Traditional Chinese.
+
+**Optional artwork modifies the installation stylesheet for all profiles and windows.** It may invalidate the application signature. Both VS Code 1.95.1 and 1.151.1 on macOS displayed an [installation integrity warning](https://code.visualstudio.com/docs/supporting/faq#_installation-appears-to-be-corrupt-unsupported) during testing. Keep colors only if your installation must remain unmodified.
+
+To opt in, press F1 and run **Enable Built-in Backgrounds** in a trusted window. Review the prompt, confirm, quit VS Code completely and reopen it. No companion extension is needed. Switching between Magnolia Day, Magnolia Night, Wisteria Day and Wisteria Night changes the illustration immediately. Other themes hide it.
+
+**Before uninstalling**, run **Remove Built-in Backgrounds** and restart VS Code. Removing the VSIX alone leaves the style block in the installation. An editor update can replace the stylesheet, in which case you can opt in again.
+
+![English command menu](docs/choose-en.png)
 
 ## Development
 
-Use Node.js 22 or later. Change [the palettes](scripts/palettes.mjs), [workbench colors](scripts/workbench.mjs) and [syntax](scripts/syntax.mjs), then regenerate and commit `themes/` and `config/`. The first two commands run offline. Packaging uses the pinned VS Code packaging tool and writes the VSIX to `dist/`.
+Use Node.js 22 or later. The four original PNGs live in `backgrounds/`. If they change, run `npm run artwork` with `cwebp` installed and commit the optimized WebP files in `media/artwork/`. Palette changes belong in [scripts/palettes.mjs](scripts/palettes.mjs). Regenerate and commit `themes/` and `config/`.
 
 ```sh
 npm run build
 npm test
 npm run package
 ```
+
+The first two commands run offline. Packaging uses the pinned VS Code packaging tool. The renderer in [artwork.js](artwork.js) targets internal desktop editor styles. A future VS Code update may change those selectors. The extension keeps a recovery copy in its global storage and never changes VS Code JavaScript or integrity metadata.
 
 [MIT](LICENSE) © 2026 Tomoyo Atelier contributors.

@@ -1,140 +1,137 @@
 'use strict';
 
-// The native themes don't need the extension host. Only the optional background
-// integration uses the settings API. It never edits application or workspace files.
-const { isDeepStrictEqual: equal } = require('node:util');
-const { basename } = require('node:path');
-const { contributes } = require('./package.json');
-const OFF = 'off';
-const FOLLOW = 'follow';
-const SETTING = 'tomoyoAtelier.background';
-const RENDERER = 'shalldie.background';
-const KEY = 'backgroundBackup';
-const presets = require('./package.nls.zh-cn.json');
+const { isDeepStrictEqual } = require('node:util');
+const artwork = require('./artwork');
+const OPTION = 'tomoyoAtelier.background';
+const OLD_BACKUP = 'backgroundBackup';
+const HINT = 'builtInBackgroundOffer';
 
 function messages(language) {
   const locale = language.toLowerCase();
   if (locale === 'zh-tw' || locale === 'zh-hk' || locale.startsWith('zh-hant')) {
     return require('./package.nls.zh-tw.json');
   }
-  return locale.startsWith('zh') ? presets : require('./package.nls.json');
+  return locale.startsWith('zh') ? require('./package.nls.zh-cn.json') : require('./package.nls.json');
 }
 
-function setup(context, vscode) {
-  const { window, workspace, commands, extensions, Uri, ConfigurationTarget } = vscode;
-  const t = messages(vscode.env.language);
-  const themes = contributes.themes.map(({ id, path }) => {
-    const key = basename(path, '.json');
-    return { key, theme: id, label: t['mode.' + key], description: t['hint.' + key] };
-  });
+function setup(context, vscode, art = artwork) {
+  const { window, workspace, commands, env, ConfigurationTarget } = vscode;
+  const t = messages(env.language);
+  const state = context.globalState;
   const config = () => workspace.getConfiguration();
-  const set = (key, value) => config().update(key, value, ConfigurationTarget.Global);
-  const mode = () => config().get(SETTING, OFF);
-  const setMode = value => set(SETTING, value);
-  const layer = () => config().inspect('background.editor') || {};
-  const saved = () => context.globalState.get(KEY);
-  const save = value => context.globalState.update(KEY, value);
-  const blocked = () => layer().workspaceValue !== undefined || layer().workspaceFolderValue !== undefined;
+  const update = (key, value) => config().update(key, value, ConfigurationTarget.Global);
+  const currentMode = () => config().get(OPTION, 'off');
+  const isTomoyo = () => art.themes.some(theme => theme.id === config().get('workbench.colorTheme'));
+  const items = art.themes.map(theme => ({
+    ...theme, label: t['mode.' + theme.key], description: t['hint.' + theme.key]
+  }));
 
-  function localLayer(theme) {
-    const filename = presets['mode.' + theme.key];
-    const { 'background.editor': preset } = require('./config/' + filename + '.json');
-    const image = Uri.joinPath(context.extensionUri, 'backgrounds', theme.key + '.png');
-    return { ...preset, images: [image.toString()] };
+  let pending = Promise.resolve();
+  let settingMode = false;
+  let offered = false;
+  const report = error => {
+    const reason = ['EROFS', 'EACCES', 'EPERM'].includes(error.code) ? t.readOnly : t.unavailable;
+    window.showErrorMessage(t.failed + ' ' + reason + ' (' + (error.code || error.message) + ')');
+  };
+  const run = action => {
+    pending = pending.then(action).catch(report);
+    return pending;
+  };
+  async function remember(value) {
+    if (currentMode() === value) return;
+    settingMode = true;
+    try { await update(OPTION, value); } finally { settingMode = false; }
   }
 
-  async function confirm(theme) {
-    if (!extensions.getExtension(RENDERER)) {
-      const actions = theme ? [t.view, t.colorOnly] : [t.view];
-      const choice = await window.showWarningMessage(t.missing, {
-        modal: true, detail: t.warning + ' ' + t.version
-      }, ...actions);
-      if (choice === t.view) await commands.executeCommand('workbench.extensions.search', '@id:' + RENDERER);
-      if (theme && choice === t.colorOnly) await set('workbench.colorTheme', theme.theme);
-      return false;
-    }
-    if (blocked() || config().get('background.enabled') === false) {
-      await window.showWarningMessage(t.blocked);
-      return false;
-    }
-    if (saved() && equal(layer().globalValue, saved().last)) return true;
-    const result = await window.showWarningMessage(t.enableQuestion, {
-      modal: true, detail: t.warning + ' ' + t.enableDetail
-    }, t.enable);
-    if (result !== t.enable) return false;
-    const original = layer().globalValue;
-    await save({ original, last: original });
-    return true;
+  // Optional migration for 1.1.0. Only restore the old setting if it is
+  // still exactly the value this extension last wrote and the user agrees.
+  function legacy() {
+    const backup = state.get(OLD_BACKUP);
+    return backup && isDeepStrictEqual(config().inspect('background.editor')?.globalValue, backup.last)
+      ? backup : undefined;
   }
 
-  // Only restore a value we still own. Never overwrite a later manual change.
-  async function sync() {
-    const state = saved();
-    if (!state) return;
-    const selection = mode();
-    const current = layer().globalValue;
-    if (!equal(current, state.last)) {
-      await save(undefined);
-      if (selection !== OFF) await setMode(OFF);
-      window.showInformationMessage(t.manual);
+  async function configure(mode, fromSettings = false) {
+    if (workspace.isTrusted === false) {
+      window.showInformationMessage(t.restricted);
       return;
     }
-    if (selection !== OFF && (!extensions.getExtension(RENDERER) || blocked())) return;
-    const theme = selection === FOLLOW
-      ? themes.find(item => item.theme === config().get('workbench.colorTheme'))
-      : themes.find(item => item.key === selection);
-    const next = theme ? localLayer(theme) : state.original;
-    if (!equal(current, next)) {
-      await set('background.editor', next);
-      await save({ original: state.original, last: next });
+    let previous = state.get('lastMode', 'off');
+    try {
+      const current = await art.inspect(env.appRoot);
+      previous = current.mode;
+      const next = await art.render(mode);
+      const changed = current.block !== next;
+      const old = legacy();
+      if (changed || old) {
+        const removing = mode === 'off';
+        const confirm = removing ? t.remove : t.enable;
+        const details = changed ? [removing ? t.removeDetail : t.enableDetail, current.file] : [];
+        if (old) details.push(t.migrate);
+        const reply = await window.showWarningMessage(removing ? t.removeQuestion : t.enableQuestion,
+          { modal: true, detail: details.join('\n\n') }, confirm);
+        if (reply !== confirm) {
+          if (fromSettings) await remember(previous);
+          return;
+        }
+        if (changed) {
+          await art.apply(env.appRoot, context.globalStorageUri.fsPath, current, next);
+          previous = mode;
+        }
+        if (old && legacy()) {
+          await update('background.editor', old.original);
+          await state.update(OLD_BACKUP, undefined);
+        }
+      }
+      await state.update('lastMode', mode);
+      await state.update(HINT, true);
+      await remember(mode);
+      if (changed) window.showInformationMessage(t.restart);
+    } catch (error) {
+      if (fromSettings) await remember(previous);
+      throw error;
     }
-    if (selection === OFF) await save(undefined);
-  }
-
-  // VS Code may emit several configuration events for one selection.
-  let pending = Promise.resolve();
-  function run(action) {
-    pending = pending.then(action).catch(error => {
-      window.showErrorMessage(t.failed + ' ' + error.message);
-    });
-    return pending;
   }
 
   async function choose() {
-    const theme = await window.showQuickPick(themes, {
-      title: t.atelier, placeHolder: t.placeholder
-    });
-    if (!theme || !await confirm(theme)) return;
-    await set('workbench.colorTheme', theme.theme);
-    await setMode(FOLLOW);
-    await sync();
+    const item = await window.showQuickPick(items, { title: t.atelier, placeHolder: t.placeholder });
+    if (!item) return;
+    offered = true;
+    await update('workbench.colorTheme', item.id);
+    await configure('follow');
   }
 
-  async function restore() {
-    await setMode(OFF);
-    await sync();
-  }
-
-  async function changeMode() {
-    if (mode() !== OFF && !await confirm()) await setMode(OFF);
-    await sync();
+  // The stylesheet matches the active theme in each window independently.
+  // Changing themes (including previews) requires no disk or settings writes.
+  async function offer() {
+    if (offered || workspace.isTrusted === false || !isTomoyo()) return;
+    offered = true;
+    const requested = currentMode();
+    if (requested === 'off' && (state.get(HINT) || config().inspect(OPTION)?.globalValue === 'off')) return;
+    const key = env.appRoot + '/' + env.version;
+    if (state.get(HINT) === key) return;
+    const current = await art.inspect(env.appRoot);
+    if (current.mode !== 'off') return;
+    await state.update(HINT, key);
+    window.showInformationMessage(t.invite, t.review, t.colorOnly).then(choice => {
+      if (choice === t.review) run(() => configure(requested === 'off' ? 'follow' : requested));
+    }).catch(report);
   }
 
   context.subscriptions.push(
     commands.registerCommand('tomoyoAtelier.choose', () => run(choose)),
-    commands.registerCommand('tomoyoAtelier.restore', () => run(restore)),
+    commands.registerCommand('tomoyoAtelier.enable', () => run(() => configure('follow'))),
+    commands.registerCommand('tomoyoAtelier.restore', () => run(() => configure('off'))),
     workspace.onDidChangeConfiguration(event => {
-      if (event.affectsConfiguration(SETTING)) {
-        run(changeMode);
-      } else if (saved() && (event.affectsConfiguration('background.editor') ||
-        (mode() === FOLLOW && event.affectsConfiguration('workbench.colorTheme')))) {
-        run(sync);
+      if (event.affectsConfiguration(OPTION) && !settingMode) {
+        const requested = currentMode();
+        run(() => configure(requested, true));
+      } else if (event.affectsConfiguration('workbench.colorTheme') && !offered) {
+        run(offer);
       }
     })
   );
-  // No settings are changed on first install. A saved backup records prior consent.
-  if (saved()) run(sync);
-  else if (mode() !== OFF) run(changeMode);
+  run(offer);
   return () => pending;
 }
 

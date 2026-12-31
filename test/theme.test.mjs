@@ -104,19 +104,9 @@ test('the extension icon is a square PNG', () => {
   assert.ok(img.readUInt32BE(16) >= 128);
 });
 
-test('standalone backgrounds stay in the lower right at 16% opacity', () => {
+test('presets pair stable theme IDs with the built-in renderer', () => {
   for (const entry of pkg.contributes.themes) {
-    const id = entry.path.split('/').pop().replace('.json', '');
     const preset = json('config/' + label(entry, zh).split(' · ')[1] + '.json');
-    const img = read('backgrounds/' + id + '.png');
-    const layer = preset['background.editor'];
-    assert.equal(preset['workbench.colorTheme'], json(entry.path).name);
-    assert.deepEqual(layer.images, [
-      'https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v' + pkg.version + '/backgrounds/' + id + '.png'
-    ]);
-    assert.equal(layer.useFront, false);
-    assert.equal(layer.style.opacity, 0.16);
-    assert.equal(layer.style['background-position'], 'right bottom');
-    assert.equal(layer.style['aspect-ratio'], img.readUInt32BE(16) + ' / ' + img.readUInt32BE(20));
+    assert.deepEqual(preset, { 'workbench.colorTheme': entry.id, 'tomoyoAtelier.background': 'follow' });
   }
 });

@@ -2,7 +2,7 @@
   "name": "tomoyo-atelier",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "publisher": "alexanderywy",
   "license": "MIT",
   "engines": {
@@ -76,6 +76,11 @@
         "title": "%choose%"
       },
       {
+        "command": "tomoyoAtelier.enable",
+        "category": "%atelier%",
+        "title": "%enableCommand%"
+      },
+      {
         "command": "tomoyoAtelier.restore",
         "category": "%atelier%",
         "title": "%restore%"
@@ -121,7 +126,14 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.mjs",
-    "package": "npm run build && npm test && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out dist/"
+    "package": "npm run build && npm test && npx --yes @vscode/vsce@4.1.1 package --no-dependencies --out dist/",
+    "artwork": "node scripts/artwork.mjs"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%restricted%"
+    }
   },
   "main": "./extension.js",
   "extensionKind": [

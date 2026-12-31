@@ -5,30 +5,10 @@ import { workbench } from './workbench.mjs';
 import { syntax } from './syntax.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const { version, contributes } = JSON.parse(readFileSync(root + 'package.json', 'utf8'));
+const { contributes } = JSON.parse(readFileSync(root + 'package.json', 'utf8'));
 const zh = JSON.parse(readFileSync(root + 'package.nls.zh-cn.json', 'utf8'));
 const json = data => JSON.stringify(data, null, 2) + '\n';
 const palettes = { 'magnolia-day': magnoliaDay, 'magnolia-night': magnoliaNight, wisteria, nocturne };
-
-function preset(id, label) {
-  const image = readFileSync(root + 'backgrounds/' + id + '.png');
-  const size = image.readUInt32BE(16) + ' / ' + image.readUInt32BE(20);
-  return {
-    'workbench.colorTheme': label,
-    'background.editor': {
-      useFront: false,
-      style: {
-        right: '0', bottom: '0', top: 'auto', left: 'auto',
-        width: 'clamp(100%, 100vh, 120%)', height: 'auto', 'max-height': '100%',
-        'aspect-ratio': size, 'background-size': '100% auto',
-        'background-position': 'right bottom', 'background-repeat': 'no-repeat',
-        'mask-image': 'linear-gradient(to bottom, transparent, black 25%)', opacity: 0.16
-      },
-      images: ['https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v' + version + '/backgrounds/' + id + '.png'],
-      interval: 0, random: false
-    }
-  };
-}
 
 export function outputs() {
   const results = {};
@@ -40,7 +20,9 @@ export function outputs() {
       colors: workbench(palette), ...syntax(palette)
     });
     const shortName = zh['mode.' + name];
-    results['config/' + shortName + '.json'] = json(preset(name, theme.id));
+    results['config/' + shortName + '.json'] = json({
+      'workbench.colorTheme': theme.id, 'tomoyoAtelier.background': 'follow'
+    });
   }
 
   return results;
