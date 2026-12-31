@@ -18,7 +18,7 @@
 2. 用 `⌘K ⌘T`（macOS）或 `Ctrl+K Ctrl+T`（Windows / Linux）打开颜色主题选择器。
 3. 选 **Tomoyo Atelier · Wisteria** 或 **Tomoyo Atelier · Nocturne**。
 
-喜欢蕾丝蝴蝶结和藤花印花，可以另外查看[背景包与使用说明](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)。VS Code 原生主题仅控制配色。背景包的示例将图案放在右下角，不透明度为 16%，显示它需要额外的背景支持。
+喜欢蕾丝蝴蝶结和花朵印花，可以另外查看[木兰与紫藤背景包](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds)，每种花都有日夜两版。VS Code 原生主题仅控制配色。背景预设将图案放在右下角，不透明度为 16%，显示它需要额外的背景支持。
 
 ## Installation
 
@@ -26,7 +26,7 @@ Tomoyo Atelier pairs a pearl-white editor and lavender sidebars with a muted blu
 
 Download the [VSIX](https://github.com/alexanderywy/TomoyoAtelier/releases/download/v1.0.1/tomoyo-atelier-1.0.1.vsix), open **Extensions → … → Install from VSIX…**, then select **Tomoyo Atelier · Wisteria** or **Tomoyo Atelier · Nocturne** in **Preferences → Color Theme**.
 
-The [optional lace-trimmed backgrounds](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds) are separate. The VSIX does not add an image to the editor.
+The [optional lace-trimmed backgrounds](https://github.com/alexanderywy/TomoyoAtelier/tree/main/backgrounds) come in magnolia and wisteria designs for both palettes. The VSIX does not add an image to the editor.
 
 ## Development
 

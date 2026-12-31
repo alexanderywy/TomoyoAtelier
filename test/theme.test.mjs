@@ -95,11 +95,15 @@ test('the extension icon is a square PNG', () => {
 });
 
 test('standalone backgrounds stay in the lower right at 16% opacity', () => {
-  for (const id of ['wisteria', 'nocturne']) {
+  const pairings = {
+    'magnolia-day': 'wisteria', 'magnolia-night': 'nocturne',
+    wisteria: 'wisteria', nocturne: 'nocturne'
+  };
+  for (const [id, theme] of Object.entries(pairings)) {
     const preset = json('backgrounds/' + id + '.settings.json');
     const img = read('backgrounds/' + id + '.png');
     const layer = preset['background.editor'];
-    assert.equal(preset['workbench.colorTheme'], json('themes/' + id + '.json').name);
+    assert.equal(preset['workbench.colorTheme'], json('themes/' + theme + '.json').name);
     assert.deepEqual(layer.images, [
       'https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v' + pkg.version + '/backgrounds/' + id + '.png'
     ]);
