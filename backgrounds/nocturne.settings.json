@@ -10,7 +10,7 @@
       "width": "clamp(100%, 100vh, 120%)",
       "height": "auto",
       "max-height": "100%",
-      "aspect-ratio": "1672 / 941",
+      "aspect-ratio": "1671 / 941",
       "background-size": "100% auto",
       "background-position": "right bottom",
       "background-repeat": "no-repeat",
@@ -18,7 +18,7 @@
       "opacity": 0.16
     },
     "images": [
-      "https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v1.0.0/backgrounds/nocturne.png"
+      "https://raw.githubusercontent.com/alexanderywy/TomoyoAtelier/v1.0.1/backgrounds/nocturne.png"
     ],
     "interval": 0,
     "random": false
