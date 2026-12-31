@@ -80,7 +80,10 @@ export function workbench(p) {
   paint(p.muted + '70', 'scrollbarSlider.activeBackground minimapSlider.activeBackground');
 
   // Code, selection, guides and navigation
-  paint(p.paper, 'editor.background editorGutter.background editorCursor.background editorStickyScroll.background minimap.background');
+  paint(p.paper, 'editor.background editorCursor.background editorStickyScroll.background');
+  // Only the backing surfaces are clear. Keep the numbers, breakpoint glyphs,
+  // selection markers and the minimap's own foreground at their normal contrast.
+  paint(p.paper + '00', 'editorGutter.background minimap.background');
   paint(p.ink, 'editor.foreground editorLineNumber.activeForeground');
   paint(p.accent, 'editorCursor.foreground editorLink.activeForeground editorBracketMatch.border');
   paint(p.lineNumber, 'editorLineNumber.foreground');

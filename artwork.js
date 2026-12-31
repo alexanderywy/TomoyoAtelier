@@ -23,14 +23,16 @@ function stylesheet(appRoot) {
 }
 
 // The four selectors are specific to this publisher, extension and theme path.
-// The scroll viewport stays put while Monaco scrolls its very large lines layer.
+// Anchor the image to the complete editor, including the gutter and minimap.
+// Only the moving text surface needs a CSS override. Both side surfaces use
+// normal theme colors so opacity adjustments take effect without a restart.
 async function render(mode) {
   if (!MODES.includes(mode)) invalid();
   if (mode === 'off') return '';
-  const viewport = ' .part.editor .editor-instance > .monaco-editor > .overflow-guard > .monaco-scrollable-element.editor-scrollable';
+  const viewport = ' .part.editor .editor-instance > .monaco-editor > .overflow-guard';
   const all = '.monaco-workbench:is(' + themes.map(t => t.selector).join(',') + ')' + viewport;
   const rules = [
-    all + ' > .lines-content.monaco-editor-background { background-color: transparent !important; }',
+    all + ' > .monaco-scrollable-element.editor-scrollable > .lines-content.monaco-editor-background { background-color: transparent !important; }',
     all + '::before {',
     '  content: ""; position: absolute; right: 0; bottom: 0; pointer-events: none;',
     '  width: clamp(100%, 100vh, 120%); height: auto; max-height: 100%; aspect-ratio: 1672 / 941;',

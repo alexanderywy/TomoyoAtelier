@@ -2,7 +2,7 @@
   "name": "tomoyo-atelier",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "publisher": "alexanderywy",
   "license": "MIT",
   "engines": {
@@ -79,6 +79,11 @@
         "command": "tomoyoAtelier.enable",
         "category": "%atelier%",
         "title": "%enableCommand%"
+      },
+      {
+        "command": "tomoyoAtelier.transparency",
+        "category": "%atelier%",
+        "title": "%transparency%"
       },
       {
         "command": "tomoyoAtelier.restore",

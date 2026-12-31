@@ -42,5 +42,14 @@
   "readOnly": "The installation is read-only. The color themes remain available.",
   "unavailable": "Check the installation stylesheet and any conflicting customizations. The color themes remain available.",
   "restart": "Quit VS Code completely, then reopen it. Reload Window alone may keep the old stylesheet.",
-  "restricted": "Color themes are available in Restricted Mode. Use a trusted window to change the built-in background styles."
+  "restricted": "Color themes are available in Restricted Mode. Use a trusted window to change the built-in background styles.",
+  "transparency": "Adjust Gutter and Minimap Transparency",
+  "pickSurface": "Choose a background fill for all four Tomoyo themes. Text and markers keep their original contrast.",
+  "gutter": "Line number gutter",
+  "minimap": "Minimap",
+  "both": "Gutter and minimap",
+  "transparencyPrompt": "Background transparency in percent. 100 is clear (default), 0 is solid. Saves only the chosen colors for the four Tomoyo themes in your user settings.",
+  "percentage": "Enter a whole number from 0 to 100",
+  "refresh": "Refresh the Tomoyo artwork to extend behind line numbers and the minimap? This updates the VS Code stylesheet once.",
+  "later": "Later"
 }

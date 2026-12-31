@@ -48,6 +48,11 @@ for (const entry of pkg.contributes.themes) {
   test(label(entry, zh) + ' has a complete, valid palette', () => {
     assert.equal(theme.name, entry.id);
     assert.equal(entry.uiTheme, theme.type === 'light' ? 'vs' : 'vs-dark');
+    assert.equal(colors['editorGutter.background'], paper + '00');
+    assert.equal(colors['minimap.background'], paper + '00');
+    for (const key of ['editorLineNumber.foreground', 'editorLineNumber.activeForeground', 'editorGutter.addedBackground']) {
+      assert.match(colors[key], /^#[0-9a-f]{6}$/i);
+    }
     for (const [key, value] of Object.entries(colors)) assert.match(value, hex, key);
     for (const name of ['editor.selectionBackground', 'editor.findMatchHighlightBackground', 'diffEditor.insertedTextBackground']) {
       assert.equal(colors[name].length, 9, name + ' should not obscure text');

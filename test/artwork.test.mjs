@@ -28,12 +28,14 @@ test('four local, theme-scoped layers are behind text in editor viewports', asyn
     const rule = css.split('\n').find(line => line.startsWith('.monaco-workbench' + selector + ' '));
     assert.ok(rule.includes(bytes.toString('base64')));
     assert.ok(rule.includes('.editor-instance > .monaco-editor'));
-    assert.ok(rule.includes('::before'));
+    assert.ok(rule.includes('> .overflow-guard::before'), 'artwork spans both sides of the text viewport');
+    assert.ok(!rule.includes('.editor-scrollable::before'));
   }
   assert.match(css, /pointer-events: none/);
   assert.match(css, /right: 0; bottom: 0;/);
   assert.match(css, /background-position: right bottom/);
   assert.match(css, /opacity: 0.16/);
+  assert.doesNotMatch(css, /\.(?:minimap|margin|line-numbers)\b[^{}]*\{[^}]*opacity:/);
   assert.match(css, /background-repeat: no-repeat/);
   assert.equal(await artwork.render('off'), '');
   await assert.rejects(artwork.render('../other'), { code: 'TOMOYO_FORMAT' });

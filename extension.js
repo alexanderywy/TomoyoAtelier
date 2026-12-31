@@ -5,6 +5,17 @@ const artwork = require('./artwork');
 const OPTION = 'tomoyoAtelier.background';
 const OLD_BACKUP = 'backgroundBackup';
 const HINT = 'builtInBackgroundOffer';
+const COLORS = 'workbench.colorCustomizations';
+const GUTTER = 'editorGutter.background';
+const MINIMAP = 'minimap.background';
+
+// Keep the RGB components of an existing custom fill (including shorthand).
+// Using the theme paper for new fills also keeps minimap glyph smoothing correct.
+function rgb(color, paper) {
+  if (/^#[\da-f]{6}([\da-f]{2})?$/i.test(color)) return color.slice(0, 7);
+  if (/^#[\da-f]{3,4}$/i.test(color)) return '#' + [...color.slice(1, 4)].map(c => c + c).join('');
+  return paper;
+}
 
 function messages(language) {
   const locale = language.toLowerCase();
@@ -18,6 +29,7 @@ function setup(context, vscode, art = artwork) {
   const { window, workspace, commands, env, ConfigurationTarget } = vscode;
   const t = messages(env.language);
   const state = context.globalState;
+  const offerKey = env.appRoot + '/' + env.version + '/' + require('./package.json').version;
   const config = () => workspace.getConfiguration();
   const update = (key, value) => config().update(key, value, ConfigurationTarget.Global);
   const currentMode = () => config().get(OPTION, 'off');
@@ -84,7 +96,7 @@ function setup(context, vscode, art = artwork) {
         }
       }
       await state.update('lastMode', mode);
-      await state.update(HINT, true);
+      await state.update(HINT, mode === 'off' ? true : offerKey);
       await remember(mode);
       if (changed) window.showInformationMessage(t.restart);
     } catch (error) {
@@ -101,6 +113,51 @@ function setup(context, vscode, art = artwork) {
     await configure('follow');
   }
 
+  // VS Code redraws the gutter and minimap on color changes, without touching
+  // the installed stylesheet. Never fade the full panels or their foregrounds.
+  async function transparency() {
+    const target = await window.showQuickPick([
+      { label: t.both, keys: [GUTTER, MINIMAP] },
+      { label: t.gutter, keys: [GUTTER] },
+      { label: t.minimap, keys: [MINIMAP] }
+    ], { title: t.transparency, placeHolder: t.pickSurface });
+    if (!target) return;
+    const read = () => config().inspect(COLORS)?.globalValue ?? {};
+    const before = read();
+    const levels = new Set();
+    for (const { id } of art.themes) {
+      for (const key of target.keys) {
+        const color = before['[' + id + ']']?.[key] ?? before[key];
+        const alpha = /^#[\da-f]{8}$/i.test(color) ? color.slice(7)
+          : /^#[\da-f]{4}$/i.test(color) ? color[4].repeat(2) : color ? 'ff' : '00';
+        levels.add(Math.round(100 - parseInt(alpha, 16) * 100 / 255));
+      }
+    }
+    const valid = s => /^\d{1,3}$/.test(s.trim()) && Number(s) <= 100;
+    const entry = await window.showInputBox({
+      title: t.transparency + ' · ' + target.label,
+      prompt: t.transparencyPrompt,
+      value: levels.size === 1 ? String([...levels][0]) : '',
+      placeHolder: t.percentage,
+      validateInput: s => valid(s) ? undefined : t.percentage
+    });
+    if (entry === undefined || !valid(entry)) return;
+    const alpha = Math.round((100 - Number(entry)) * 255 / 100).toString(16).padStart(2, '0').toUpperCase();
+    // Read again after the prompt to retain edits made while it was open.
+    const original = read();
+    const colors = { ...original };
+    for (const { id, key } of art.themes) {
+      const scope = '[' + id + ']';
+      const paper = require('./themes/' + key + '.json').colors['editor.background'];
+      const scoped = { ...colors[scope] };
+      for (const token of target.keys) {
+        scoped[token] = rgb(scoped[token] ?? colors[token], paper) + alpha;
+      }
+      colors[scope] = scoped;
+    }
+    if (!isDeepStrictEqual(colors, original)) await update(COLORS, colors);
+  }
+
   // The stylesheet matches the active theme in each window independently.
   // Changing themes (including previews) requires no disk or settings writes.
   async function offer() {
@@ -108,19 +165,21 @@ function setup(context, vscode, art = artwork) {
     offered = true;
     const requested = currentMode();
     if (requested === 'off' && (state.get(HINT) || config().inspect(OPTION)?.globalValue === 'off')) return;
-    const key = env.appRoot + '/' + env.version;
-    if (state.get(HINT) === key) return;
+    if (state.get(HINT) === offerKey) return;
     const current = await art.inspect(env.appRoot);
-    if (current.mode !== 'off') return;
-    await state.update(HINT, key);
-    window.showInformationMessage(t.invite, t.review, t.colorOnly).then(choice => {
-      if (choice === t.review) run(() => configure(requested === 'off' ? 'follow' : requested));
+    const upgrading = current.mode !== 'off';
+    await state.update(HINT, offerKey);
+    if (upgrading && current.block === await art.render(current.mode)) return;
+    const mode = upgrading ? current.mode : requested === 'off' ? 'follow' : requested;
+    window.showInformationMessage(upgrading ? t.refresh : t.invite, t.review, upgrading ? t.later : t.colorOnly).then(choice => {
+      if (choice === t.review) run(() => configure(mode));
     }).catch(report);
   }
 
   context.subscriptions.push(
     commands.registerCommand('tomoyoAtelier.choose', () => run(choose)),
     commands.registerCommand('tomoyoAtelier.enable', () => run(() => configure('follow'))),
+    commands.registerCommand('tomoyoAtelier.transparency', transparency),
     commands.registerCommand('tomoyoAtelier.restore', () => run(() => configure('off'))),
     workspace.onDidChangeConfiguration(event => {
       if (event.affectsConfiguration(OPTION) && !settingMode) {

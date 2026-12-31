@@ -7,8 +7,10 @@ const option = 'tomoyoAtelier.background';
 const color = 'workbench.colorTheme';
 
 function fixture({ language = 'zh-cn', response = '启用背景', installed = 'off',
+  pick = 0, input, previousColors, oldStyles = false, review = false,
   selected = 'Default Light Modern', old, manual, trusted = true, fail = false } = {}) {
   const settings = { [color]: selected, 'background.editor': manual ?? old?.last };
+  if (previousColors) settings['workbench.colorCustomizations'] = previousColors;
   if (installed !== 'off') settings[option] = installed;
   const storage = new Map([['backgroundBackup', old]]);
   const commands = new Map();
@@ -38,14 +40,20 @@ function fixture({ language = 'zh-cn', response = '启用背景', installed = 'o
       getConfiguration: () => config, onDidChangeConfiguration: fn => { onChange = fn; }
     },
     window: {
-      showQuickPick: async items => { labels = items.map(item => item.label); return items[0]; },
+      showQuickPick: async items => { labels = items.map(item => item.label); return items[pick]; },
+      showInputBox: async options => {
+        assert.equal(options.validateInput('0'), undefined);
+        assert.equal(options.validateInput('100'), undefined);
+        for (const invalid of ['101', '1.5', '-1', '', 'NaN']) assert.ok(options.validateInput(invalid));
+        return input;
+      },
       showWarningMessage: async (...args) => { prompts.push(args); return response; },
-      showInformationMessage: async (...args) => { notices.push(args); },
+      showInformationMessage: async (...args) => { notices.push(args); if (review) return args[1]; },
       showErrorMessage: message => errors.push(message)
     }
   }, {
     themes,
-    inspect: async () => { inspected++; return { mode: installed, block: installed, file: 'workbench.desktop.main.css' }; },
+    inspect: async () => { inspected++; return { mode: installed, block: oldStyles ? 'v1.2.0' : installed, file: 'workbench.desktop.main.css' }; },
     render: async mode => mode,
     apply: async (root, dest, current, block) => {
       assert.equal(root, '/test/editor');
@@ -155,4 +163,60 @@ test('1.1 migration restores a managed value after consent and respects manual c
   const canceled = fixture({ old, response: 'Cancel' });
   await canceled.select('enable');
   assert.deepEqual(canceled.writes, []);
+});
+
+test('transparency edits only the selected surface in the four Tomoyo scopes', async () => {
+  const key = 'workbench.colorCustomizations';
+  const first = '[' + themes[0].id + ']';
+  const previous = {
+    'editor.background': '#332244',
+    '[Other]': { 'minimap.background': '#345678' },
+    [first]: { 'minimap.background': '#abc8', 'editorGutter.background': '#DDEEFFFF', 'editor.foreground': '#233445' }
+  };
+  const env = fixture({ previousColors: structuredClone(previous), pick: 2, input: '80' });
+  await env.select('transparency');
+  const result = env.settings[key];
+  assert.deepEqual(env.writes, [key]);
+  assert.deepEqual(env.applied, []);
+  assert.equal(env.inspections, 0);
+  assert.equal(result['editor.background'], previous['editor.background']);
+  assert.deepEqual(result['[Other]'], previous['[Other]']);
+  assert.deepEqual(result[first], { ...previous[first], 'minimap.background': '#aabbcc33' });
+  for (const {id} of themes.slice(1)) {
+    const colors = result['[' + id + ']'];
+    assert.deepEqual(Object.keys(colors), ['minimap.background']);
+    assert.match(colors['minimap.background'], /^#[0-9a-f]{6}33$/i);
+  }
+});
+
+test('adjusting either side or both supports clear and solid fills, including cancellation', async () => {
+  for (const [pick, input] of [[0, '0'], [1, '100']]) {
+    const env = fixture({ pick, input, language: 'en' });
+    await env.select('transparency');
+    for (const {id} of themes) {
+      const row = env.settings['workbench.colorCustomizations']['[' + id + ']'];
+      assert.ok(row['editorGutter.background'].endsWith(pick === 0 ? 'FF' : '00'));
+      if (pick === 0) assert.ok(row['minimap.background'].endsWith('FF'));
+      else assert.equal(row['minimap.background'], undefined);
+    }
+  }
+  for (const opts of [{ pick: -1 }, { input: undefined }, { input: '-100' }, { input: '120' }]) {
+    const env = fixture(opts);
+    await env.select('transparency');
+    assert.deepEqual(env.writes, []);
+  }
+});
+
+test('upgrading artwork offers a refresh, preserves a pinned image and still needs confirmation', async () => {
+  const options = { selected: themes[0].id, installed: 'nocturne', oldStyles: true };
+  const untouched = fixture(options);
+  await untouched.drain();
+  assert.equal(untouched.notices.length, 1);
+  assert.deepEqual(untouched.applied, []);
+  const canceled = fixture({ ...options, review: true, response: 'Cancel' });
+  await canceled.drain();
+  assert.deepEqual(canceled.applied, []);
+  const approved = fixture({ ...options, review: true });
+  await approved.drain();
+  assert.deepEqual(approved.applied, ['nocturne']);
 });
